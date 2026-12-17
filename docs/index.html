@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scion</title>
+<meta name="description" content="Position paper on source control for parallel, agentic software engineering, with Scion as the case study.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#EEF2F5;font-family:'IBM Plex Sans',system-ui,sans-serif;color:#0E1A2B}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+h1,h2,h3{text-wrap:balance}
+a{color:#0A6F7C}a:hover{color:#075660}
+a:focus-visible,button:focus-visible{outline:2px solid #0A6F7C;outline-offset:3px}
+nav a{color:#0E1A2B;text-decoration:none}
+nav a:hover{color:#0A6F7C;text-decoration:underline}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;font-weight:600;font-size:16px;text-decoration:none;border-radius:2px;border:1.5px solid #0E1A2B}
+.btn-p{background:#0A6F7C;border-color:#0A6F7C;color:#FFFFFF}
+.btn-p:hover{background:#075660;border-color:#075660;color:#FFFFFF}
+.btn-s{background:transparent;color:#0E1A2B}
+.btn-s:hover{background:#0E1A2B;color:#FFFFFF}
+.fl{color:#C3CEDB;text-decoration:none}
+.fl:hover{color:#FFFFFF;text-decoration:underline}
+</style>
+</head>
+<body>
+<div style="width:100%;min-height:100vh;background:#EEF2F5;color:#0E1A2B;font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:17px;line-height:1.6">
+
+
+
+<header style="padding:16px 24px">
+<div style="max-width:1200px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 32px">
+<a href="#top" style="display:inline-flex;align-items:center;min-height:44px;font-family:'Bricolage Grotesque','IBM Plex Sans',system-ui,sans-serif;font-weight:700;font-size:26px;letter-spacing:-0.02em;color:#0E1A2B;text-decoration:none">Scion</a>
+<nav aria-label="Sections" style="display:flex;flex-wrap:wrap;gap:0 24px;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:13px">
+<a href="#question" style="display:inline-flex;align-items:center;min-height:44px">Question</a>
+<a href="#axes" style="display:inline-flex;align-items:center;min-height:44px">Axes</a>
+<a href="#architecture" style="display:inline-flex;align-items:center;min-height:44px">Architecture</a>
+<a href="#departures" style="display:inline-flex;align-items:center;min-height:44px">Departures</a>
+<a href="#openq" style="display:inline-flex;align-items:center;min-height:44px">Open questions</a>
+<a href="#cite" style="display:inline-flex;align-items:center;min-height:44px">Cite</a>
+</nav>
+</div>
+</header>
+
+<section id="top" style="padding:40px 24px 80px">
+<div style="max-width:1200px;margin:0 auto;display:flex;flex-wrap:wrap;gap:48px;align-items:center">
+<div style="flex:1 1 480px;min-width:0;display:flex;flex-direction:column;gap:24px">
+<p style="margin:0;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#0A6F7C">Scion v1.0.0 · Position paper · November 2026</p>
+<h1 style="margin:0;font-family:'Bricolage Grotesque','IBM Plex Sans',system-ui,sans-serif;font-weight:700;font-size:clamp(40px,5.4vw,68px);line-height:1.04;letter-spacing:-0.025em">Rethinking source control for agentic software engineering</h1>
+<p style="margin:0;max-width:34em;font-size:20px;line-height:1.55;color:#46566B">What has to change in a source control system when much of the code comes from parallel, autonomous agents instead of one author at a time? The paper uses Anthropic's October 2026 disclosure of Scion as its case study.</p>
+<div style="display:flex;flex-wrap:wrap;gap:12px;padding-top:8px">
+<a class="btn btn-p" href="https://doi.org/10.5281/zenodo.23934465" target="_blank" rel="noopener">Read the paper</a>
+<a class="btn btn-s" href="https://github.com/gitdeeper15/Scion" target="_blank" rel="noopener">View on GitHub</a>
+</div>
+<p style="margin:0;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:13px;color:#46566B">19 pages · DOI 10.5281/zenodo.23934465</p>
+</div>
+
+<div style="flex:1 1 420px;min-width:0;display:flex;flex-direction:column;gap:12px">
+<div style="background:#FFFFFF;border:1px solid #C9D3DC;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:15px;line-height:1.5">
+<div style="padding:12px 16px;border-bottom:1px solid #C9D3DC;font-size:13px;color:#46566B">--- git &nbsp;&nbsp; +++ scion</div>
+<div style="padding:10px 16px;background:#EEF2F5;font-size:13px;color:#46566B">@@ what changes when the author is an agent @@</div>
+<div style="display:flex;gap:12px;padding:9px 16px;background:#F5E2E5;color:#A12A3C"><span style="flex:0 0 12px">−</span><span style="flex:0 0 92px">topology</span><span style="flex:1 1 auto;min-width:0">distributed</span></div>
+<div style="display:flex;gap:12px;padding:9px 16px;background:#D9EEF0;color:#075660"><span style="flex:0 0 12px">+</span><span style="flex:0 0 92px">topology</span><span style="flex:1 1 auto;min-width:0">client-server</span></div>
+<div style="display:flex;gap:12px;padding:9px 16px;background:#F5E2E5;color:#A12A3C"><span style="flex:0 0 12px">−</span><span style="flex:0 0 92px">commits</span><span style="flex:1 1 auto;min-width:0">client-side</span></div>
+<div style="display:flex;gap:12px;padding:9px 16px;background:#D9EEF0;color:#075660"><span style="flex:0 0 12px">+</span><span style="flex:0 0 92px">commits</span><span style="flex:1 1 auto;min-width:0">server-side changesets</span></div>
+<div style="display:flex;gap:12px;padding:9px 16px;background:#F5E2E5;color:#A12A3C"><span style="flex:0 0 12px">−</span><span style="flex:0 0 92px">checkout</span><span style="flex:1 1 auto;min-width:0">full repository clones</span></div>
+<div style="display:flex;gap:12px;padding:9px 16px;background:#D9EEF0;color:#075660"><span style="flex:0 0 12px">+</span><span style="flex:0 0 92px">checkout</span><span style="flex:1 1 auto;min-width:0">sparse, virtualized</span></div>
+</div>
+<p style="margin:0;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:13px;color:#46566B">Three of the seven structural departures from Git.</p>
+</div>
+</div>
+</section>
+
+<section aria-label="The paper at a glance" style="padding:28px 24px;border-top:1px solid #C9D3DC;border-bottom:1px solid #C9D3DC">
+<div style="max-width:1200px;margin:0 auto;display:flex;flex-wrap:wrap;gap:20px 56px">
+<div style="display:flex;align-items:baseline;gap:12px"><span style="font-family:'Bricolage Grotesque','IBM Plex Sans',system-ui,sans-serif;font-weight:700;font-size:44px;line-height:1;letter-spacing:-0.02em">5</span><span style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#46566B">Axes</span></div>
+<div style="display:flex;align-items:baseline;gap:12px"><span style="font-family:'Bricolage Grotesque','IBM Plex Sans',system-ui,sans-serif;font-weight:700;font-size:44px;line-height:1;letter-spacing:-0.02em">3</span><span style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#46566B">Layers</span></div>
+<div style="display:flex;align-items:baseline;gap:12px"><span style="font-family:'Bricolage Grotesque','IBM Plex Sans',system-ui,sans-serif;font-weight:700;font-size:44px;line-height:1;letter-spacing:-0.02em">7</span><span style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#46566B">Structural departures</span></div>
+<div style="display:flex;align-items:baseline;gap:12px"><span style="font-family:'Bricolage Grotesque','IBM Plex Sans',system-ui,sans-serif;font-weight:700;font-size:44px;line-height:1;letter-spacing:-0.02em">2</span><span style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#46566B">Open questions</span></div>
+<div style="display:flex;align-items:baseline;gap:12px"><span style="font-family:'Bricolage Grotesque','IBM Plex Sans',system-ui,sans-serif;font-weight:700;font-size:44px;line-height:1;letter-spacing:-0.02em;color:#8A4B00">0</span><span style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#46566B">Experiments run</span></div>
+</div>
+</section>
+
+<section id="question" style="padding:96px 24px">
+<div style="max-width:1200px;margin:0 auto;display:flex;flex-wrap:wrap;gap:40px 72px">
+<div style="flex:1 1 560px;min-width:0;display:flex;flex-direction:column;gap:20px">
+<p style="margin:0;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#0A6F7C">The research question</p>
+<h2 style="margin:0;font-family:'Bricolage Grotesque','IBM Plex Sans',system-ui,sans-serif;font-weight:600;font-size:clamp(26px,3vw,38px);line-height:1.2;letter-spacing:-0.015em">What architectural, data-model, and infrastructure changes become necessary, and which remain optional design choices, when source control must support a substantial fraction of changes originating from parallel, autonomous agents rather than sequential human authorship?</h2>
+</div>
+<aside style="flex:1 1 300px;min-width:0;align-self:flex-start;display:flex;flex-direction:column;gap:12px;padding:24px;background:#FFFFFF;border:1px solid #C9D3DC">
+<p style="margin:0;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#8A4B00">Status</p>
+<p style="margin:0">Position paper with a proposed empirical evaluation protocol. No independent benchmark results are reported.</p>
+<p style="margin:0;font-size:15px;color:#46566B">Operational figures attributed to Scion are Anthropic's own published figures and have not been independently verified.</p>
+</aside>
+</div>
+</section>
+
+<section id="axes" style="padding:96px 24px;background:#FFFFFF;border-top:1px solid #C9D3DC;border-bottom:1px solid #C9D3DC">
+<div style="max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:column;gap:16px;max-width:720px">
+<p style="margin:0;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#0A6F7C">Five axes</p>
+<h2 style="margin:0;font-family:'Bricolage Grotesque','IBM Plex Sans',system-ui,sans-serif;font-weight:700;font-size:clamp(30px,3.6vw,44px);line-height:1.1;letter-spacing:-0.02em">One question, five independent axes</h2>
+</div>
+<div style="display:flex;flex-direction:column">
+<div style="display:flex;flex-wrap:wrap;gap:8px 32px;padding:24px 0;border-top:1px solid #C9D3DC">
+<span style="flex:0 0 48px;padding-top:6px;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:14px;color:#0A6F7C">01</span>
+<h3 style="flex:0 0 300px;margin:0;font-family:'Bricolage Grotesque','IBM Plex Sans',system-ui,sans-serif;font-weight:600;font-size:24px;line-height:1.2">Workload transformation</h3>
+<p style="flex:1 1 320px;min-width:0;margin:0;color:#46566B">Change volume, generation rate, parallelism, and merge frequency under agentic authorship.</p>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px 32px;padding:24px 0;border-top:1px solid #C9D3DC">
+<span style="flex:0 0 48px;padding-top:6px;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:14px;color:#0A6F7C">02</span>
+<h3 style="flex:0 0 300px;margin:0;font-family:'Bricolage Grotesque','IBM Plex Sans',system-ui,sans-serif;font-weight:600;font-size:24px;line-height:1.2">Repository architecture</h3>
+<p style="flex:1 1 320px;min-width:0;margin:0;color:#46566B">The shift from a fully distributed repository model toward horizontally scaled, server-backed services.</p>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px 32px;padding:24px 0;border-top:1px solid #C9D3DC">
+<span style="flex:0 0 48px;padding-top:6px;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:14px;color:#0A6F7C">03</span>
+<h3 style="flex:0 0 300px;margin:0;font-family:'Bricolage Grotesque','IBM Plex Sans',system-ui,sans-serif;font-weight:600;font-size:24px;line-height:1.2">Data architecture</h3>
+<p style="flex:1 1 320px;min-width:0;margin:0;color:#46566B">Changesets, write-ahead logs, content addressing, and derived data.</p>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px 32px;padding:24px 0;border-top:1px solid #C9D3DC">
+<span style="flex:0 0 48px;padding-top:6px;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:14px;color:#0A6F7C">04</span>
+<h3 style="flex:0 0 300px;margin:0;font-family:'Bricolage Grotesque','IBM Plex Sans',system-ui,sans-serif;font-weight:600;font-size:24px;line-height:1.2">Execution infrastructure</h3>
+<p style="flex:1 1 320px;min-width:0;margin:0;color:#46566B">Sparse and virtualized checkouts, tiered caching, and server-side APIs.</p>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px 32px;padding:24px 0;border-top:1px solid #C9D3DC;border-bottom:1px solid #C9D3DC">
+<span style="flex:0 0 48px;padding-top:6px;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:14px;color:#0A6F7C">05</span>
+<h3 style="flex:0 0 300px;margin:0;font-family:'Bricolage Grotesque','IBM Plex Sans',system-ui,sans-serif;font-weight:600;font-size:24px;line-height:1.2">Governance and security</h3>
+<p style="flex:1 1 320px;min-width:0;margin:0;color:#46566B">Intent-based review, directory-level IAM, post-merge testing, and concurrent-conflict handling.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section id="architecture" style="padding:96px 24px">
+<div style="max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:column;gap:16px;max-width:760px">
+<p style="margin:0;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#0A6F7C">Scion architecture</p>
+<h2 style="margin:0;font-family:'Bricolage Grotesque','IBM Plex Sans',system-ui,sans-serif;font-weight:700;font-size:clamp(30px,3.6vw,44px);line-height:1.1;letter-spacing:-0.02em">Three tiers in front of one authoritative server</h2>
+<p style="margin:0;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:14px;color:#46566B">Daemon → Cache → Authoritative Server</p>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:16px">
+<div style="flex:1 1 280px;min-width:0;display:flex;flex-direction:column;gap:12px;padding:28px;background:#FFFFFF;border:1px solid #C9D3DC">
+<p style="margin:0;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#46566B">Per node</p>
+<h3 style="margin:0;font-family:'Bricolage Grotesque','IBM Plex Sans',system-ui,sans-serif;font-weight:600;font-size:26px;line-height:1.2">Scion Daemon</h3>
+<p style="margin:0;color:#46566B">A bounded local cache and the working copy. Objects are shared across jobs on the same node.</p>
+</div>
+<div style="flex:1 1 280px;min-width:0;display:flex;flex-direction:column;gap:12px;padding:28px;background:#FFFFFF;border:1px solid #C9D3DC">
+<p style="margin:0;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#46566B">Regional</p>
+<h3 style="margin:0;font-family:'Bricolage Grotesque','IBM Plex Sans',system-ui,sans-serif;font-weight:600;font-size:26px;line-height:1.2">Scion Cache</h3>
+<p style="margin:0;color:#46566B">Streams objects in the daemon's native format, which reduces cost at the network layer.</p>
+</div>
+<div style="flex:1 1 280px;min-width:0;display:flex;flex-direction:column;gap:12px;padding:28px;background:#0E1A2B;border:1px solid #0E1A2B;color:#E6ECF2">
+<p style="margin:0;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#9FB0C3">Spanner + cloud storage</p>
+<h3 style="margin:0;font-family:'Bricolage Grotesque','IBM Plex Sans',system-ui,sans-serif;font-weight:600;font-size:26px;line-height:1.2;color:#FFFFFF">Authoritative Server</h3>
+<p style="margin:0;color:#C3CEDB">Handles commits, merges, rebases, history, and blame.</p>
+</div>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:40px 72px">
+<div style="flex:1 1 360px;min-width:0;display:flex;flex-direction:column;gap:8px">
+<h3 style="margin:0;font-family:'Bricolage Grotesque','IBM Plex Sans',system-ui,sans-serif;font-weight:600;font-size:22px;line-height:1.2">Changeset model</h3>
+<p style="margin:0;color:#46566B">A write-ahead log, content-addressed blobs, and reduced refs.</p>
+</div>
+<div style="flex:1 1 360px;min-width:0;display:flex;flex-direction:column;gap:8px">
+<h3 style="margin:0;font-family:'Bricolage Grotesque','IBM Plex Sans',system-ui,sans-serif;font-weight:600;font-size:22px;line-height:1.2">Derived data</h3>
+<p style="margin:0;color:#46566B">Computed on the server and decoupled from the client. It separates the write path, the changeset log, from the read path, the derived structures.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section id="departures" style="padding:96px 24px;background:#FFFFFF;border-top:1px solid #C9D3DC;border-bottom:1px solid #C9D3DC">
+<div style="max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:column;gap:16px;max-width:760px">
+<p style="margin:0;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#0A6F7C">Methodology</p>
+<h2 style="margin:0;font-family:'Bricolage Grotesque','IBM Plex Sans',system-ui,sans-serif;font-weight:700;font-size:clamp(30px,3.6vw,44px);line-height:1.1;letter-spacing:-0.02em">Seven structural departures from Git</h2>
+<p style="margin:0;color:#46566B">Each row is a property where Scion's design differs from traditional Git.</p>
+</div>
+<div style="overflow-x:auto">
+<table style="width:100%;min-width:520px;border-collapse:collapse;font-size:16px">
+<thead>
+<tr>
+<th scope="col" style="text-align:left;padding:12px 16px;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:#46566B">Property</th>
+<th scope="col" style="text-align:left;padding:12px 16px;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:#A12A3C">− Traditional Git</th>
+<th scope="col" style="text-align:left;padding:12px 16px;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:#075660">+ Scion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row" style="text-align:left;padding:14px 16px;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:14px;font-weight:500;border-top:2px solid #FFFFFF">Topology</th>
+<td style="padding:14px 16px;background:#F5E2E5;border-top:2px solid #FFFFFF">Distributed</td>
+<td style="padding:14px 16px;background:#D9EEF0;border-top:2px solid #FFFFFF">Client-server</td>
+</tr>
+<tr>
+<th scope="row" style="text-align:left;padding:14px 16px;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:14px;font-weight:500;border-top:2px solid #FFFFFF">Connectivity</th>
+<td style="padding:14px 16px;background:#F5E2E5;border-top:2px solid #FFFFFF">Offline-first</td>
+<td style="padding:14px 16px;background:#D9EEF0;border-top:2px solid #FFFFFF">Always-online</td>
+</tr>
+<tr>
+<th scope="row" style="text-align:left;padding:14px 16px;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:14px;font-weight:500;border-top:2px solid #FFFFFF">Checkout</th>
+<td style="padding:14px 16px;background:#F5E2E5;border-top:2px solid #FFFFFF">Full repository clones</td>
+<td style="padding:14px 16px;background:#D9EEF0;border-top:2px solid #FFFFFF">Sparse / virtualized</td>
+</tr>
+<tr>
+<th scope="row" style="text-align:left;padding:14px 16px;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:14px;font-weight:500;border-top:2px solid #FFFFFF">Object storage</th>
+<td style="padding:14px 16px;background:#F5E2E5;border-top:2px solid #FFFFFF">Packfiles</td>
+<td style="padding:14px 16px;background:#D9EEF0;border-top:2px solid #FFFFFF">Content-addressed objects</td>
+</tr>
+<tr>
+<th scope="row" style="text-align:left;padding:14px 16px;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:14px;font-weight:500;border-top:2px solid #FFFFFF">Commit locus</th>
+<td style="padding:14px 16px;background:#F5E2E5;border-top:2px solid #FFFFFF">Client-side</td>
+<td style="padding:14px 16px;background:#D9EEF0;border-top:2px solid #FFFFFF">Server-side changesets</td>
+</tr>
+<tr>
+<th scope="row" style="text-align:left;padding:14px 16px;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:14px;font-weight:500;border-top:2px solid #FFFFFF">Reference model</th>
+<td style="padding:14px 16px;background:#F5E2E5;border-top:2px solid #FFFFFF">Repository refs</td>
+<td style="padding:14px 16px;background:#D9EEF0;border-top:2px solid #FFFFFF">Reduced refs</td>
+</tr>
+<tr>
+<th scope="row" style="text-align:left;padding:14px 16px;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:14px;font-weight:500;border-top:2px solid #FFFFFF">Operational model</th>
+<td style="padding:14px 16px;background:#F5E2E5;border-top:2px solid #FFFFFF">Repository maintenance</td>
+<td style="padding:14px 16px;background:#D9EEF0;border-top:2px solid #FFFFFF">Horizontally scalable services</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section id="corrections" style="padding:96px 24px;background:#0E1A2B;color:#E6ECF2">
+<div style="max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:48px">
+<div style="display:flex;flex-direction:column;gap:16px;max-width:760px">
+<p style="margin:0;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#F2B25C">Methodological corrections</p>
+<h2 style="margin:0;font-family:'Bricolage Grotesque','IBM Plex Sans',system-ui,sans-serif;font-weight:700;font-size:clamp(30px,3.6vw,44px);line-height:1.1;letter-spacing:-0.02em;color:#FFFFFF">Three clarifications about how to read Scion</h2>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:40px 32px">
+<div style="flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:12px;padding-top:20px;border-top:2px solid #F2B25C">
+<h3 style="margin:0;font-family:'Bricolage Grotesque','IBM Plex Sans',system-ui,sans-serif;font-weight:600;font-size:24px;line-height:1.2;color:#FFFFFF">Merge conflicts still happen</h3>
+<p style="margin:0;color:#C3CEDB">Scion does not eliminate them. It moves conflict detection to post-merge and pre-release testing.</p>
+</div>
+<div style="flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:12px;padding-top:20px;border-top:2px solid #F2B25C">
+<h3 style="margin:0;font-family:'Bricolage Grotesque','IBM Plex Sans',system-ui,sans-serif;font-weight:600;font-size:24px;line-height:1.2;color:#FFFFFF">Lock-free has conditions</h3>
+<p style="margin:0;color:#C3CEDB">Creating a changeset avoids full coordination, but reference updates use compare-and-swap (CAS).</p>
+</div>
+<div style="flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:12px;padding-top:20px;border-top:2px solid #F2B25C">
+<h3 style="margin:0;font-family:'Bricolage Grotesque','IBM Plex Sans',system-ui,sans-serif;font-weight:600;font-size:24px;line-height:1.2;color:#FFFFFF">Derived data is a design decision</h3>
+<p style="margin:0;color:#C3CEDB">It separates the write path (the changeset log) from the read path (derived structures), so it shapes the whole system and is more than a storage optimization.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section id="protocol" style="padding:96px 24px">
+<div style="max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:column;gap:16px;max-width:760px">
+<p style="margin:0;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#0A6F7C">Research protocol</p>
+<h2 style="margin:0;font-family:'Bricolage Grotesque','IBM Plex Sans',system-ui,sans-serif;font-weight:700;font-size:clamp(30px,3.6vw,44px);line-height:1.1;letter-spacing:-0.02em">Two layers presented, one proposed</h2>
+</div>
+<div style="display:flex;flex-direction:column">
+<div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 32px;padding:24px 0;border-top:1px solid #C9D3DC">
+<span style="flex:0 0 80px;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:14px;color:#0A6F7C">Layer A</span>
+<div style="flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:4px">
+<h3 style="margin:0;font-family:'Bricolage Grotesque','IBM Plex Sans',system-ui,sans-serif;font-weight:600;font-size:24px;line-height:1.2">Architectural analysis</h3>
+<p style="margin:0;color:#46566B">Detailed analysis of Git, Scion, Piper, and Sapling/Mononoke.</p>
+</div>
+<span style="flex:0 0 auto;padding:4px 10px;background:#D9EEF0;color:#075660;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:12px">Presented · Section 5</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 32px;padding:24px 0;border-top:1px solid #C9D3DC">
+<span style="flex:0 0 80px;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:14px;color:#0A6F7C">Layer B</span>
+<div style="flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:4px">
+<h3 style="margin:0;font-family:'Bricolage Grotesque','IBM Plex Sans',system-ui,sans-serif;font-weight:600;font-size:24px;line-height:1.2">Structural analysis</h3>
+<p style="margin:0;color:#46566B">Data, storage, concurrency, consistency, and scalability.</p>
+</div>
+<span style="flex:0 0 auto;padding:4px 10px;background:#D9EEF0;color:#075660;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:12px">Presented · Section 6</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 32px;padding:24px 0;border-top:1px solid #C9D3DC;border-bottom:1px solid #C9D3DC">
+<span style="flex:0 0 80px;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:14px;color:#0A6F7C">Layer C</span>
+<div style="flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:4px">
+<h3 style="margin:0;font-family:'Bricolage Grotesque','IBM Plex Sans',system-ui,sans-serif;font-weight:600;font-size:24px;line-height:1.2">Empirical evaluation</h3>
+<p style="margin:0;color:#46566B">Reproducible, controlled tests.</p>
+</div>
+<span style="flex:0 0 auto;padding:4px 10px;background:#F7EBD6;color:#8A4B00;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:12px">Proposed, not executed · Section 9</span>
+</div>
+</div>
+</div>
+</section>
+
+<section id="openq" style="padding:96px 24px;background:#FFFFFF;border-top:1px solid #C9D3DC;border-bottom:1px solid #C9D3DC">
+<div style="max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:column;gap:16px;max-width:760px">
+<p style="margin:0;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#0A6F7C">Open research questions</p>
+<h2 style="margin:0;font-family:'Bricolage Grotesque','IBM Plex Sans',system-ui,sans-serif;font-weight:700;font-size:clamp(30px,3.6vw,44px);line-height:1.1;letter-spacing:-0.02em">What the paper leaves unanswered</h2>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:32px">
+<div style="flex:1 1 440px;min-width:0;display:flex;flex-direction:column;gap:16px;padding:32px;background:#EEF2F5;border:1px solid #C9D3DC">
+<span style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:14px;color:#0A6F7C">OQ1</span>
+<p style="margin:0;font-family:'Bricolage Grotesque','IBM Plex Sans',system-ui,sans-serif;font-weight:600;font-size:24px;line-height:1.3;letter-spacing:-0.01em">What is the latency cost of on-demand derived-data computation (blame, path history) under high concurrent load?</p>
+</div>
+<div style="flex:1 1 440px;min-width:0;display:flex;flex-direction:column;gap:16px;padding:32px;background:#EEF2F5;border:1px solid #C9D3DC">
+<span style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:14px;color:#0A6F7C">OQ2</span>
+<p style="margin:0;font-family:'Bricolage Grotesque','IBM Plex Sans',system-ui,sans-serif;font-weight:600;font-size:24px;line-height:1.3;letter-spacing:-0.01em">What is the scope of "functional decentralization"? Does it apply only to the changeset-creation path, while reference updates, merges, and history computation continue to depend on coordinated server-side processing?</p>
+</div>
+</div>
+</div>
+</section>
+
+<section id="cite" style="padding:96px 24px">
+<div style="max-width:1200px;margin:0 auto;display:flex;flex-wrap:wrap;gap:40px 72px">
+<div style="flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:16px;align-self:flex-start">
+<p style="margin:0;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#0A6F7C">Citation</p>
+<h2 style="margin:0;font-family:'Bricolage Grotesque','IBM Plex Sans',system-ui,sans-serif;font-weight:700;font-size:clamp(30px,3.6vw,44px);line-height:1.1;letter-spacing:-0.02em">Cite this work</h2>
+<p style="margin:0;color:#46566B">The paper, its code, and its archive share one citable DOI on Zenodo.</p>
+<p style="margin:0;font-size:15px;color:#46566B">Baladi, S. (2026). Rethinking source control for agentic software engineering: Architectural transformation, data models, and scalability constraints in AI-driven development (Version 1.0.0). Zenodo. <a href="https://doi.org/10.5281/zenodo.23934465" target="_blank" rel="noopener">https://doi.org/10.5281/zenodo.23934465</a></p>
+</div>
+<div style="flex:1 1 520px;min-width:0;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
+<span style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#46566B">BibTeX</span>
+<button type="button" id="copy-bib" style="min-height:44px;padding:0 20px;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:13px;color:#0E1A2B;background:transparent;border:1.5px solid #0E1A2B;border-radius:2px;cursor:pointer">Copy BibTeX</button>
+</div>
+<div style="overflow-x:auto;padding:20px;background:#FFFFFF;border:1px solid #C9D3DC">
+<pre style="margin:0;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:13px;line-height:1.6;color:#0E1A2B">@article{baladi2026scion,
+  author       = {Baladi, Samir},
+  title        = {Rethinking Source Control for Agentic Software Engineering:
+                  Architectural Transformation, Data Models, and
+                  Scalability Constraints in AI-Driven Development},
+  year         = {2026},
+  month        = nov,
+  version      = {1.0},
+  doi          = {10.5281/zenodo.23934465},
+  url          = {https://doi.org/10.5281/zenodo.23934465},
+  note         = {Ronin Institute / Rite of Renaissance}
+}</pre>
+</div>
+</div>
+</div>
+</section>
+
+<section id="links" style="padding:96px 24px;background:#FFFFFF;border-top:1px solid #C9D3DC;border-bottom:1px solid #C9D3DC">
+<div style="max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:column;gap:16px;max-width:760px">
+<p style="margin:0;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#0A6F7C">Repositories and archives</p>
+<h2 style="margin:0;font-family:'Bricolage Grotesque','IBM Plex Sans',system-ui,sans-serif;font-weight:700;font-size:clamp(30px,3.6vw,44px);line-height:1.1;letter-spacing:-0.02em">Where to find it</h2>
+</div>
+<div style="display:flex;flex-direction:column">
+<div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 32px;padding:14px 0;border-top:1px solid #C9D3DC">
+<span style="flex:0 0 180px;font-weight:600">GitHub</span>
+<span style="flex:1 1 220px;min-width:0;color:#46566B">Primary. Source code, issues, and pull requests.</span>
+<a href="https://github.com/gitdeeper15/Scion" target="_blank" rel="noopener" style="flex:1 1 320px;min-width:0;padding:6px 0;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:14px;word-break:break-all">github.com/gitdeeper15/Scion</a>
+</div>
+<div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 32px;padding:14px 0;border-top:1px solid #C9D3DC">
+<span style="flex:0 0 180px;font-weight:600">GitLab</span>
+<span style="flex:1 1 220px;min-width:0;color:#46566B">Mirror repository.</span>
+<a href="https://gitlab.com/gitdeeper15/Scion" target="_blank" rel="noopener" style="flex:1 1 320px;min-width:0;padding:6px 0;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:14px;word-break:break-all">gitlab.com/gitdeeper15/Scion</a>
+</div>
+<div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 32px;padding:14px 0;border-top:1px solid #C9D3DC">
+<span style="flex:0 0 180px;font-weight:600">Codeberg</span>
+<span style="flex:1 1 220px;min-width:0;color:#46566B">Mirror repository.</span>
+<a href="https://codeberg.org/gitdeeper15/Scion" target="_blank" rel="noopener" style="flex:1 1 320px;min-width:0;padding:6px 0;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:14px;word-break:break-all">codeberg.org/gitdeeper15/Scion</a>
+</div>
+<div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 32px;padding:14px 0;border-top:1px solid #C9D3DC">
+<span style="flex:0 0 180px;font-weight:600">Bitbucket</span>
+<span style="flex:1 1 220px;min-width:0;color:#46566B">Mirror repository.</span>
+<a href="https://bitbucket.org/gitdeeper15/Scion" target="_blank" rel="noopener" style="flex:1 1 320px;min-width:0;padding:6px 0;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:14px;word-break:break-all">bitbucket.org/gitdeeper15/Scion</a>
+</div>
+<div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 32px;padding:14px 0;border-top:1px solid #C9D3DC">
+<span style="flex:0 0 180px;font-weight:600">PyPI</span>
+<span style="flex:1 1 220px;min-width:0;color:#46566B">Python package distribution.</span>
+<a href="https://pypi.org/project/rethinking-source-control/" target="_blank" rel="noopener" style="flex:1 1 320px;min-width:0;padding:6px 0;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:14px;word-break:break-all">pypi.org/project/rethinking-source-control</a>
+</div>
+<div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 32px;padding:14px 0;border-top:1px solid #C9D3DC">
+<span style="flex:0 0 180px;font-weight:600">Zenodo</span>
+<span style="flex:1 1 220px;min-width:0;color:#46566B">Citable DOI and paper archive.</span>
+<a href="https://doi.org/10.5281/zenodo.23934465" target="_blank" rel="noopener" style="flex:1 1 320px;min-width:0;padding:6px 0;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:14px;word-break:break-all">doi.org/10.5281/zenodo.23934465</a>
+</div>
+<div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 32px;padding:14px 0;border-top:1px solid #C9D3DC;border-bottom:1px solid #C9D3DC">
+<span style="flex:0 0 180px;font-weight:600">ORCID</span>
+<span style="flex:1 1 220px;min-width:0;color:#46566B">Researcher identity.</span>
+<a href="https://orcid.org/0009-0003-8903-0029" target="_blank" rel="noopener" style="flex:1 1 320px;min-width:0;padding:6px 0;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:14px;word-break:break-all">orcid.org/0009-0003-8903-0029</a>
+</div>
+</div>
+</div>
+</section>
+
+<footer style="padding:72px 24px 28px;background:#0E1A2B;color:#E6ECF2">
+<div style="max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:48px">
+<div style="display:flex;flex-wrap:wrap;gap:40px 56px">
+<div style="flex:2 1 320px;min-width:0;display:flex;flex-direction:column;gap:12px">
+<p style="margin:0;font-family:'Bricolage Grotesque','IBM Plex Sans',system-ui,sans-serif;font-weight:700;font-size:30px;line-height:1.1;letter-spacing:-0.02em;color:#FFFFFF">Scion</p>
+<p style="margin:0;max-width:30em;font-size:15px;line-height:1.6;color:#C3CEDB">Rethinking Source Control for Agentic Software Engineering. Architectural transformation, data models, and scalability constraints in AI-driven development.</p>
+<p style="margin:0;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:12px;line-height:1.7;color:#9FB0C3">Position paper · Proposed empirical evaluation protocol · No empirical results yet · No causal claims</p>
+<p style="margin:0;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:12px;line-height:1.7;color:#9FB0C3">Version 1.0.0 · November 2026 · <a class="fl" href="https://orcid.org/0009-0003-8903-0029" target="_blank" rel="noopener">ORCID</a></p>
+<p style="margin:0;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:12px;color:#9FB0C3">gitdeeper@gmail.com</p>
+</div>
+<div style="flex:1 1 160px;min-width:0;display:flex;flex-direction:column;gap:4px">
+<h3 style="margin:0 0 8px;font-family:'IBM Plex Mono',ui-monospace,monospace;font-weight:500;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#9FB0C3">Quick Links</h3>
+<a class="fl" href="#top" style="display:inline-flex;align-items:center;min-height:44px;font-size:15px">Home</a>
+<a class="fl" href="#architecture" style="display:inline-flex;align-items:center;min-height:44px;font-size:15px">Architecture</a>
+<a class="fl" href="#openq" style="display:inline-flex;align-items:center;min-height:44px;font-size:15px">Open Questions</a>
+<a class="fl" href="https://scion-claude.netlify.app" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:44px;font-size:15px">Documentation</a>
+</div>
+<div style="flex:1 1 160px;min-width:0;display:flex;flex-direction:column;gap:4px">
+<h3 style="margin:0 0 8px;font-family:'IBM Plex Mono',ui-monospace,monospace;font-weight:500;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#9FB0C3">Code Repositories</h3>
+<a class="fl" href="https://github.com/gitdeeper15/Scion" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:44px;font-size:15px">GitHub (Primary)</a>
+<a class="fl" href="https://gitlab.com/gitdeeper15/Scion" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:44px;font-size:15px">GitLab</a>
+<a class="fl" href="https://codeberg.org/gitdeeper15/Scion" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:44px;font-size:15px">Codeberg</a>
+<a class="fl" href="https://bitbucket.org/gitdeeper15/Scion" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:44px;font-size:15px">Bitbucket</a>
+</div>
+<div style="flex:1 1 160px;min-width:0;display:flex;flex-direction:column;gap:4px">
+<h3 style="margin:0 0 8px;font-family:'IBM Plex Mono',ui-monospace,monospace;font-weight:500;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#9FB0C3">Resources</h3>
+<a class="fl" href="https://doi.org/10.5281/zenodo.23934465" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:44px;font-size:15px">Zenodo DOI</a>
+<a class="fl" href="https://pypi.org/project/rethinking-source-control/" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:44px;font-size:15px">PyPI Package</a>
+<a class="fl" href="https://doi.org/10.6084/m9.figshare.34908594" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:44px;font-size:15px">Figshare Archive</a>
+<a class="fl" href="https://orcid.org/0009-0003-8903-0029" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:44px;font-size:15px">ORCID Profile</a>
+<a class="fl" href="mailto:gitdeeper@gmail.com" style="display:inline-flex;align-items:center;min-height:44px;font-size:15px">Contact</a>
+</div>
+</div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 32px;padding-top:20px;border-top:1px solid #2A3A52">
+<p style="margin:0;font-size:14px;color:#9FB0C3">Copyright © Scion 2026 | All rights reserved</p>
+<div style="display:flex;flex-wrap:wrap;gap:0 24px">
+<a class="fl" href="https://github.com/gitdeeper15/Scion" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:44px;font-size:14px">GitHub</a>
+<a class="fl" href="https://gitlab.com/gitdeeper15/Scion" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:44px;font-size:14px">GitLab</a>
+<a class="fl" href="https://orcid.org/0009-0003-8903-0029" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:44px;font-size:14px">ORCID</a>
+</div>
+</div>
+</div>
+</footer>
+
+</div>
+<script>
+(function () {
+  var btn = document.getElementById('copy-bib');
+  var pre = document.querySelector('#cite pre');
+  if (!btn || !pre) return;
+  btn.addEventListener('click', function () {
+    var text = pre.textContent;
+    function done() {
+      btn.textContent = 'Copied';
+      setTimeout(function () { btn.textContent = 'Copy BibTeX'; }, 2000);
+    }
+    function fallback() {
+      var range = document.createRange();
+      range.selectNodeContents(pre);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    }
+    try {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } catch (e) {
+      fallback();
+    }
+  });
+})();
+</script>
+</body>
+</html>
